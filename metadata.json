@@ -1,0 +1,6 @@
+{
+  "name": "JD Studio — Luxury Interior Design",
+  "description": "Women-owned residential and commercial interior design studio founded by Jinal Desai. Serving Ahmedabad, Rajkot, and across Gujarat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
