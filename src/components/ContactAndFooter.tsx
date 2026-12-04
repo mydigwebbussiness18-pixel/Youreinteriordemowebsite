@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import {
   ArrowUpRight,
   Instagram,
@@ -7,9 +7,10 @@ import {
   Phone,
 } from 'lucide-react';
 import { STUDIO_CONTACT } from '../data/studioData';
+import { SectionDivider } from './SectionDivider';
 import { StudioLogo } from './StudioLogo';
 
-export function ContactAndFooter() {
+export const ContactAndFooter = memo(function ContactAndFooter() {
   const [senderName, setSenderName] = useState('');
   const [senderPhone, setSenderPhone] = useState('');
   const [senderCity, setSenderCity] = useState('');
@@ -17,55 +18,58 @@ export function ContactAndFooter() {
   const [contactError, setContactError] = useState<string | null>(null);
   const [draftUrl, setDraftUrl] = useState<string | null>(null);
 
-  const handleQuickContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setDraftUrl(null);
+  const handleQuickContactSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      setDraftUrl(null);
 
-    if (!senderName.trim()) {
-      setContactError('Please enter your name.');
-      return;
-    }
-    if (senderPhone.replace(/\D/g, '').length < 10) {
-      setContactError('Please enter a valid 10-digit phone number.');
-      return;
-    }
+      if (!senderName.trim()) {
+        setContactError('Please enter your name.');
+        return;
+      }
+      if (senderPhone.replace(/\D/g, '').length < 10) {
+        setContactError('Please enter a valid 10-digit phone number.');
+        return;
+      }
 
-    setContactError(null);
-    const lines = [
-      'Hello JD Studio,',
-      '',
-      `Name: ${senderName.trim()}`,
-      `Phone: ${senderPhone.trim()}`,
-      senderCity.trim() ? `City: ${senderCity.trim()}` : null,
-      senderMessage.trim()
-        ? `Inquiry: ${senderMessage.trim()}`
-        : 'Inquiry: Looking to discuss an upcoming interior design project.',
-    ].filter(Boolean);
+      setContactError(null);
+      const lines = [
+        'Hello JD Studio,',
+        '',
+        `Name: ${senderName.trim()}`,
+        `Phone: ${senderPhone.trim()}`,
+        senderCity.trim() ? `City: ${senderCity.trim()}` : null,
+        senderMessage.trim()
+          ? `Inquiry: ${senderMessage.trim()}`
+          : 'Inquiry: Looking to discuss an upcoming interior design project.',
+      ].filter(Boolean);
 
-    const url = `https://wa.me/${STUDIO_CONTACT.whatsappNumber}?text=${encodeURIComponent(
-      lines.join('\n')
-    )}`;
-    setDraftUrl(url);
+      const url = `https://wa.me/${STUDIO_CONTACT.whatsappNumber}?text=${encodeURIComponent(
+        lines.join('\n')
+      )}`;
+      setDraftUrl(url);
 
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-  };
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    },
+    [senderCity, senderMessage, senderName, senderPhone]
+  );
 
   return (
     <>
       <section
         id="contact"
-        className="py-20 lg:py-28 bg-[#1C1917] text-[#FAF7F2] border-t border-[#FAF7F2]/10"
+        className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#1C1917] text-[#FAF7F2]"
       >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16">
             {/* Left Verified Studio Details & Direct Action Buttons */}
-            <div className="lg:col-span-6 flex flex-col justify-between">
+            <div className="lg:col-span-6 min-w-0 flex flex-col justify-between">
               <div>
                 <p className="text-xs tracking-[0.2em] text-[#C6A46E] font-medium">
                   Connect With JD Studio
@@ -110,59 +114,59 @@ export function ContactAndFooter() {
                 <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <a
                     href={STUDIO_CONTACT.phoneTel}
-                    className="inline-flex items-center justify-between px-5 py-3.5 bg-[#FAF7F2] text-[#1C1917] text-xs font-medium tracking-wider hover:bg-[#E8DFD1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
+                    className="min-h-[48px] min-w-0 inline-flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 bg-[#FAF7F2] text-[#1C1917] text-xs font-medium tracking-wider hover:bg-[#E8DFD1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Phone className="w-4 h-4" />
-                      <span>Call {STUDIO_CONTACT.phoneDisplay}</span>
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <Phone className="w-4 h-4 shrink-0" />
+                      <span className="truncate">Call {STUDIO_CONTACT.phoneDisplay}</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
                   </a>
 
                   <a
                     href={STUDIO_CONTACT.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between px-5 py-3.5 border border-[#C6A46E] bg-[#A6834D]/15 text-[#FAF7F2] text-xs font-medium tracking-wider hover:bg-[#A6834D]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
+                    className="min-h-[48px] min-w-0 inline-flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border border-[#C6A46E] bg-[#A6834D]/15 text-[#FAF7F2] text-xs font-medium tracking-wider hover:bg-[#A6834D]/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <MessageCircle className="w-4 h-4 text-[#C6A46E]" />
-                      <span>WhatsApp Studio</span>
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <MessageCircle className="w-4 h-4 text-[#C6A46E] shrink-0" />
+                      <span className="truncate">WhatsApp Studio</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#C6A46E]" />
+                    <ArrowUpRight className="w-4 h-4 text-[#C6A46E] shrink-0" />
                   </a>
 
                   <a
                     href={STUDIO_CONTACT.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between px-5 py-3.5 border border-[#FAF7F2]/20 text-[#FAF7F2] text-xs font-medium tracking-wider hover:border-[#C6A46E] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
+                    className="min-h-[48px] min-w-0 inline-flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border border-[#FAF7F2]/20 text-[#FAF7F2] text-xs font-medium tracking-wider hover:border-[#C6A46E] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Instagram className="w-4 h-4 text-[#C6A46E]" />
-                      <span>Instagram ({STUDIO_CONTACT.instagramHandle})</span>
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <Instagram className="w-4 h-4 text-[#C6A46E] shrink-0" />
+                      <span className="truncate">Instagram ({STUDIO_CONTACT.instagramHandle})</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
                   </a>
 
                   <a
                     href={STUDIO_CONTACT.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between px-5 py-3.5 border border-[#FAF7F2]/20 text-[#FAF7F2] text-xs font-medium tracking-wider hover:border-[#C6A46E] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
+                    className="min-h-[48px] min-w-0 inline-flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border border-[#FAF7F2]/20 text-[#FAF7F2] text-xs font-medium tracking-wider hover:border-[#C6A46E] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#C6A46E]" />
-                      <span>Open Google Maps</span>
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <MapPin className="w-4 h-4 text-[#C6A46E] shrink-0" />
+                      <span className="truncate">Open Google Maps</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 shrink-0" />
                   </a>
                 </div>
               </div>
             </div>
 
             {/* Right Quick Contact Form via WhatsApp */}
-            <div className="lg:col-span-6 bg-[#25211E] border border-[#FAF7F2]/12 p-6 sm:p-9">
+            <div className="lg:col-span-6 min-w-0 bg-[#25211E] border border-[#FAF7F2]/12 p-4 sm:p-9">
               <h3 className="font-serif text-2xl sm:text-3xl text-[#FAF7F2]">
                 Send a Quick Project Note
               </h3>
@@ -173,7 +177,7 @@ export function ContactAndFooter() {
 
               <form onSubmit={handleQuickContactSubmit} noValidate className="mt-6 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="contact-name"
                       className="block text-xs text-[#E8DFD1]/80 mb-2"
@@ -187,10 +191,10 @@ export function ContactAndFooter() {
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
+                      className="w-full min-w-0 max-w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="contact-phone"
                       className="block text-xs text-[#E8DFD1]/80 mb-2"
@@ -204,7 +208,7 @@ export function ContactAndFooter() {
                       value={senderPhone}
                       onChange={(e) => setSenderPhone(e.target.value)}
                       placeholder="+91"
-                      className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
+                      className="w-full min-w-0 max-w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
                     />
                   </div>
                 </div>
@@ -222,7 +226,7 @@ export function ContactAndFooter() {
                     value={senderCity}
                     onChange={(e) => setSenderCity(e.target.value)}
                     placeholder="Ahmedabad, Rajkot, or elsewhere in Gujarat"
-                    className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
+                    className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
                   />
                 </div>
 
@@ -239,7 +243,7 @@ export function ContactAndFooter() {
                     value={senderMessage}
                     onChange={(e) => setSenderMessage(e.target.value)}
                     placeholder="Tell us about your residential or commercial space..."
-                    className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
+                    className="w-full bg-[#1C1917] border border-[#FAF7F2]/20 px-4 py-3 text-base sm:text-sm text-[#FAF7F2] placeholder:text-[#E8DFD1]/40 focus:outline-none focus:border-[#C6A46E]"
                   />
                 </div>
 
@@ -276,39 +280,52 @@ export function ContactAndFooter() {
         </div>
       </section>
 
-      {/* Quiet Architectural Footer */}
-      <footer className="bg-[#151210] text-[#E8DFD1]/75 border-t border-[#FAF7F2]/10 py-10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
+      <SectionDivider
+        variant="inlay"
+        tone="dark"
+        topBg="#1C1917"
+        bottomBg="#151210"
+      />
+
+      {/* Quiet Architectural Footer (Extra mobile bottom clearance for FloatingWhatsApp) */}
+      <footer className="bg-[#151210] text-[#E8DFD1]/75 pt-10 pb-24 sm:py-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex items-center gap-3 min-w-0">
             <StudioLogo tone="light" size="sm" />
-            <div>
+            <div className="min-w-0">
               <p className="font-serif text-lg tracking-[0.12em] text-[#FAF7F2]">
                 JD STUDIO
               </p>
-              <p className="text-xs text-[#E8DFD1]/60">
+              <p className="text-xs text-[#E8DFD1]/60 leading-relaxed">
                 Founder &amp; Principal Designer: {STUDIO_CONTACT.founder} ·{' '}
                 {STUDIO_CONTACT.serviceCoverage.join(' · ')}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs">
-            <a href="#about" className="hover:text-[#FAF7F2] transition-colors">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            <a href="#about" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
               About
             </a>
-            <a href="#services" className="hover:text-[#FAF7F2] transition-colors">
+            <a href="#founder" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
+              Founder
+            </a>
+            <a href="#services" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
               Services
             </a>
-            <a href="#portfolio" className="hover:text-[#FAF7F2] transition-colors">
+            <a href="#portfolio" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
               Portfolio
             </a>
-            <a href="#transformations" className="hover:text-[#FAF7F2] transition-colors">
+            <a href="#transformations" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
               Transformations
             </a>
-            <a href="#consultation" className="hover:text-[#FAF7F2] transition-colors">
+            <a href="#faq" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
+              FAQ
+            </a>
+            <a href="#consultation" className="py-1.5 hover:text-[#FAF7F2] transition-colors">
               Consultation
             </a>
-            <span className="text-[#E8DFD1]/45">
+            <span className="py-1.5 text-[#E8DFD1]/45">
               © {new Date().getFullYear()} JD Studio
             </span>
           </div>
@@ -316,4 +333,4 @@ export function ContactAndFooter() {
       </footer>
     </>
   );
-}
+});

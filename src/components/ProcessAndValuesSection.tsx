@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Box,
   ClipboardList,
@@ -6,8 +7,9 @@ import {
   MessageSquare,
   Presentation,
 } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { DESIGN_PROCESS, WHY_JD_STUDIO } from '../data/studioData';
+import { SectionDivider } from './SectionDivider';
 
 const PROCESS_ICONS = [
   MessageSquare,
@@ -18,15 +20,15 @@ const PROCESS_ICONS = [
   Presentation,
 ];
 
-export function ProcessAndValuesSection() {
+export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
     <>
       {/* Design Process Timeline */}
-      <section id="process" className="py-20 lg:py-28 bg-[#FAF7F2]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-[#3D322B]/12">
+      <section id="process" className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#FAF7F2]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 sm:pb-12 border-b border-[#3D322B]/12">
             <div className="max-w-2xl">
               <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
                 Design Process
@@ -41,17 +43,17 @@ export function ProcessAndValuesSection() {
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {DESIGN_PROCESS.map((item, idx) => {
               const Icon = PROCESS_ICONS[idx] || Compass;
               return (
-                <motion.div
+                <m.div
                   key={item.step}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className="bg-[#F3EDE3]/55 border border-[#3D322B]/12 p-7 flex flex-col justify-between transition-colors hover:border-[#A6834D]/60"
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.15), ease: [0.16, 1, 0.3, 1] }}
+                  className="bg-[#F3EDE3]/55 border border-[#3D322B]/12 p-6 sm:p-7 flex flex-col justify-between transition-colors hover:border-[#A6834D]/60"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -62,25 +64,28 @@ export function ProcessAndValuesSection() {
                         <Icon className="w-4 h-4" />
                       </div>
                     </div>
-                    <h3 className="mt-6 font-serif text-2xl text-[#1C1917] leading-snug">
+                    <h3 className="mt-5 sm:mt-6 font-serif text-2xl text-[#1C1917] leading-snug">
                       {item.title}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-[#3D322B]/85">
                       {item.description}
                     </p>
                   </div>
-                </motion.div>
+                </m.div>
               );
             })}
           </div>
         </div>
       </section>
 
+      {/* Sculptural Arch Divider bridging Ivory Process into Warm Alabaster Pillars */}
+      <SectionDivider variant="arch" topBg="#FAF7F2" bottomBg="#F5F0E8" />
+
       {/* Why JD Studio Section */}
-      <section className="py-20 lg:py-24 bg-[#F3EDE3]/70 border-y border-[#3D322B]/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="section-optimize py-16 sm:py-20 lg:py-24 bg-[#F3EDE3]/70">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-4 min-w-0">
               <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
                 Why JD Studio
               </p>
@@ -93,11 +98,11 @@ export function ProcessAndValuesSection() {
               </p>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+            <div className="lg:col-span-8 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
               {WHY_JD_STUDIO.map((pillar) => (
                 <div
                   key={pillar.index}
-                  className="pt-5 border-t border-[#3D322B]/15 flex flex-col"
+                  className="pt-5 border-t border-[#3D322B]/15 flex flex-col min-w-0"
                 >
                   <span className="text-xs text-[#A6834D] tabular-nums font-medium">
                     {pillar.index}
@@ -116,4 +121,4 @@ export function ProcessAndValuesSection() {
       </section>
     </>
   );
-}
+});

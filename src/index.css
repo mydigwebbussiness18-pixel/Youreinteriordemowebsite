@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --color-ivory: #FAF7F2;
@@ -16,18 +17,59 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #FAF7F2;
+    background-color: #1C1917;
     color: #1C1917;
+    overflow-x: clip;
+    max-width: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #A6834D #1C1917;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
+    background-color: #FAF7F2;
     overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
     text-wrap: balance;
   }
+}
+
+/* Integrated slim luxury scrollbar matching JD Studio palette (eliminates harsh white scrollbar strip) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1C1917;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #6B5744;
+  border-radius: 9999px;
+  border: 2px solid #1C1917;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #A6834D;
+}
+
+/* Skip layout & paint for off-screen below-the-fold sections while preserving scroll height */
+.section-optimize {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 /* Subtle architectural blueprint grid for transformation before-states */
@@ -38,7 +80,7 @@
   background-size: 36px 36px;
 }
 
-/* Refined slow architectural marquee */
+/* Refined slow GPU-composited architectural marquee */
 @keyframes marquee-scroll {
   0% {
     transform: translate3d(0, 0, 0);
@@ -51,11 +93,41 @@
 .animate-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marquee-scroll 38s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Continuous gentle floating animation for selected hero & visual elements */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes float-gentle-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle var(--float-duration, 4.2s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.animate-float-gentle-alt {
+  animation: float-gentle-alt var(--float-duration, 4.6s) ease-in-out var(--float-delay, 0.75s) infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -64,5 +136,12 @@
   }
   .animate-marquee {
     animation: none;
+    will-change: auto;
+  }
+  .animate-float-gentle,
+  .animate-float-gentle-alt {
+    animation: none;
+    transform: none;
+    will-change: auto;
   }
 }

@@ -1,46 +1,90 @@
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
 import { TRANSFORMATIONS, type TransformationItem } from '../data/studioData';
 import { SafeImage } from './SafeImage';
 
-export function BeforeAfterSection() {
+export const BeforeAfterSection = memo(function BeforeAfterSection() {
   const [activeId, setActiveId] = useState<string>(TRANSFORMATIONS[0].id);
   const [sliderPercent, setSliderPercent] = useState<number>(50);
-  const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const readoutRef = useRef<HTMLSpanElement>(null);
+  const isDraggingRef = useRef(false);
+  const livePercentRef = useRef(50);
+  const rafRef = useRef<number | null>(null);
 
   const activeItem: TransformationItem =
     TRANSFORMATIONS.find((item) => item.id === activeId) || TRANSFORMATIONS[0];
 
-  const updatePositionFromClientX = useCallback((clientX: number) => {
+  const applySliderDomPosition = useCallback((pct: number) => {
     const container = containerRef.current;
-    if (!container) return;
-    const rect = container.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const raw = ((clientX - rect.left) / rect.width) * 100;
-    const clamped = Math.min(95, Math.max(5, raw));
-    setSliderPercent(clamped);
+    if (container) {
+      container.style.setProperty('--slider-pos', `${pct}%`);
+    }
+    if (readoutRef.current) {
+      readoutRef.current.textContent = `${Math.round(pct)}%`;
+    }
   }, []);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setIsDragging(true);
-    updatePositionFromClientX(e.clientX);
-  };
+  useEffect(() => {
+    livePercentRef.current = sliderPercent;
+    applySliderDomPosition(sliderPercent);
+  }, [sliderPercent, applySliderDomPosition]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    updatePositionFromClientX(e.clientX);
-  };
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+  const schedulePositionUpdate = useCallback(
+    (clientX: number) => {
+      const container = containerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const raw = ((clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.min(95, Math.max(5, raw));
+      livePercentRef.current = clamped;
+
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(() => {
+          rafRef.current = null;
+          applySliderDomPosition(livePercentRef.current);
+        });
+      }
+    },
+    [applySliderDomPosition]
+  );
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      isDraggingRef.current = true;
+      schedulePositionUpdate(e.clientX);
+    },
+    [schedulePositionUpdate]
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!isDraggingRef.current) return;
+      schedulePositionUpdate(e.clientX);
+    },
+    [schedulePositionUpdate]
+  );
+
+  const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    setIsDragging(false);
-  };
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    setSliderPercent(Math.round(livePercentRef.current));
+  }, []);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       setSliderPercent((prev) => Math.max(5, prev - 4));
@@ -48,17 +92,17 @@ export function BeforeAfterSection() {
       e.preventDefault();
       setSliderPercent((prev) => Math.min(95, prev + 4));
     }
-  };
+  }, []);
 
   return (
     <section
       id="transformations"
-      className="py-20 lg:py-28 bg-[#1C1917] text-[#FAF7F2] border-y border-[#FAF7F2]/10"
+      className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#1C1917] text-[#FAF7F2]"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#FAF7F2]/12">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#C6A46E] font-medium">
               Before &amp; After Transformations
             </p>
@@ -76,7 +120,7 @@ export function BeforeAfterSection() {
         <div
           role="tablist"
           aria-label="Before and after transformation categories"
-          className="mt-8 flex items-center gap-2 overflow-x-auto pb-2"
+          className="mt-7 sm:mt-8 flex flex-wrap items-center gap-2"
         >
           {TRANSFORMATIONS.map((item) => {
             const isSelected = item.id === activeItem.id;
@@ -90,7 +134,7 @@ export function BeforeAfterSection() {
                   setActiveId(item.id);
                   setSliderPercent(50);
                 }}
-                className={`px-4 py-2 text-xs font-medium tracking-wide whitespace-nowrap shrink-0 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E] ${
+                className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-medium tracking-wide whitespace-nowrap shrink-0 border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E] ${
                   isSelected
                     ? 'bg-[#FAF7F2] text-[#1C1917] border-[#FAF7F2]'
                     : 'bg-transparent text-[#E8DFD1]/80 border-[#FAF7F2]/20 hover:border-[#C6A46E] hover:text-[#FAF7F2]'
@@ -103,21 +147,23 @@ export function BeforeAfterSection() {
         </div>
 
         {/* Interactive Comparison Stage */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-9">
+        <div className="mt-7 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+          <div className="lg:col-span-9 min-w-0">
             <div
               ref={containerRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden select-none touch-none bg-[#2A2522] border border-[#FAF7F2]/15 cursor-ew-resize"
+              style={{ ['--slider-pos' as string]: `${sliderPercent}%` }}
+              className="relative w-full aspect-[4/3] sm:aspect-[16/9] overflow-hidden select-none touch-none bg-[#2A2522] border border-[#FAF7F2]/15 cursor-ew-resize"
             >
               {/* AFTER Layer (Full width base) */}
               <div className="absolute inset-0">
                 <SafeImage
                   src={activeItem.afterImage}
                   alt={`${activeItem.category} finished luxury interior`}
+                  sizes="(max-width: 1024px) 100vw, 75vw"
                   className="w-full h-full object-cover pointer-events-none"
                   fallbackTitle={`${activeItem.category} After`}
                 />
@@ -127,16 +173,17 @@ export function BeforeAfterSection() {
                 />
               </div>
 
-              {/* BEFORE Layer (Clipped horizontally by sliderPercent) */}
+              {/* BEFORE Layer (Zero-rerender CSS var clip-path) */}
               <div
-                className="absolute inset-0 overflow-hidden pointer-events-none"
+                className="absolute inset-0 overflow-hidden pointer-events-none will-change-[clip-path]"
                 style={{
-                  clipPath: `inset(0 ${100 - sliderPercent}% 0 0)`,
+                  clipPath: 'inset(0 calc(100% - var(--slider-pos, 50%)) 0 0)',
                 }}
               >
                 <SafeImage
                   src={activeItem.beforeImage}
                   alt={`${activeItem.category} pre-renovation architectural shell`}
+                  sizes="(max-width: 1024px) 100vw, 75vw"
                   className={`w-full h-full object-cover pointer-events-none ${
                     activeItem.beforeMode === 'architectural-shell'
                       ? 'grayscale contrast-125 brightness-[0.68]'
@@ -171,10 +218,10 @@ export function BeforeAfterSection() {
               </div>
 
               {/* Persistent BEFORE and AFTER Labels */}
-              <div className="absolute top-4 left-4 z-10 pointer-events-none bg-[#1C1917]/80 backdrop-blur-sm border border-[#FAF7F2]/20 px-3 py-1.5 text-[11px] font-medium tracking-[0.16em] text-[#FAF7F2]">
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none bg-[#1C1917]/80 backdrop-blur-sm border border-[#FAF7F2]/20 px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-[0.16em] text-[#FAF7F2]">
                 BEFORE
               </div>
-              <div className="absolute top-4 right-4 z-10 pointer-events-none bg-[#FAF7F2]/92 text-[#1C1917] px-3 py-1.5 text-[11px] font-medium tracking-[0.16em]">
+              <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none bg-[#FAF7F2]/92 text-[#1C1917] px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-[0.16em]">
                 AFTER
               </div>
 
@@ -187,7 +234,7 @@ export function BeforeAfterSection() {
                 aria-valuemax={95}
                 aria-valuenow={Math.round(sliderPercent)}
                 onKeyDown={handleKeyDown}
-                style={{ left: `${sliderPercent}%` }}
+                style={{ left: 'var(--slider-pos, 50%)' }}
                 className="absolute inset-y-0 z-20 -translate-x-1/2 flex items-center justify-center focus-visible:outline-none"
               >
                 <div className="w-[2px] h-full bg-[#FAF7F2] shadow-[0_0_14px_rgba(0,0,0,0.65)]" />
@@ -199,7 +246,7 @@ export function BeforeAfterSection() {
           </div>
 
           {/* Right Side Transformation Notes & Quick Controls */}
-          <div className="lg:col-span-3 flex flex-col justify-between bg-[#25211E] border border-[#FAF7F2]/12 p-6 sm:p-7">
+          <div className="lg:col-span-3 min-w-0 flex flex-col justify-between bg-[#25211E] border border-[#FAF7F2]/12 p-5 sm:p-7">
             <div>
               <p className="text-xs tracking-[0.16em] text-[#C6A46E]">
                 {activeItem.demoBadge}
@@ -234,27 +281,29 @@ export function BeforeAfterSection() {
             <div className="mt-8 pt-5 border-t border-[#FAF7F2]/12">
               <div className="flex items-center justify-between text-xs text-[#E8DFD1]/70 mb-2.5">
                 <span>Split Position</span>
-                <span className="tabular-nums">{Math.round(sliderPercent)}%</span>
+                <span ref={readoutRef} className="tabular-nums">
+                  {Math.round(sliderPercent)}%
+                </span>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setSliderPercent(92)}
-                  className="py-2 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                  className="min-h-[44px] py-2.5 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
                 >
                   Before
                 </button>
                 <button
                   type="button"
                   onClick={() => setSliderPercent(50)}
-                  className="py-2 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                  className="min-h-[44px] py-2.5 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
                 >
                   50 / 50
                 </button>
                 <button
                   type="button"
                   onClick={() => setSliderPercent(8)}
-                  className="py-2 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                  className="min-h-[44px] py-2.5 text-xs border border-[#FAF7F2]/20 text-[#E8DFD1] hover:border-[#C6A46E] hover:text-[#FAF7F2] transition-colors cursor-pointer"
                 >
                   After
                 </button>
@@ -265,4 +314,4 @@ export function BeforeAfterSection() {
       </div>
     </section>
   );
-}
+});

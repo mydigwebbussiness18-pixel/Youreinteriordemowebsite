@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Calendar, Clock, MessageCircle } from 'lucide-react';
 import {
   CONSULTATION_SLOTS,
@@ -25,7 +25,7 @@ function isSundayDate(dateValue: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.getDay() === 0;
 }
 
-export function ConsultationSection({
+export const ConsultationSection = memo(function ConsultationSection({
   preselectedProjectType,
 }: ConsultationSectionProps) {
   const [name, setName] = useState('');
@@ -39,9 +39,10 @@ export function ConsultationSection({
 
   useEffect(() => {
     if (!preselectedProjectType) return;
-    const matched = PROJECT_TYPES.find((pt) =>
-      pt.toLowerCase().includes(preselectedProjectType.toLowerCase()) ||
-      preselectedProjectType.toLowerCase().includes(pt.toLowerCase())
+    const matched = PROJECT_TYPES.find(
+      (pt) =>
+        pt.toLowerCase().includes(preselectedProjectType.toLowerCase()) ||
+        preselectedProjectType.toLowerCase().includes(pt.toLowerCase())
     );
     if (matched) {
       setProjectType(matched);
@@ -56,7 +57,7 @@ export function ConsultationSection({
 
   const sundayBlocked = isSundayDate(preferredDate);
 
-  const handleDateChange = (val: string) => {
+  const handleDateChange = useCallback((val: string) => {
     setPreferredDate(val);
     setPreparedWhatsAppUrl(null);
     if (isSundayDate(val)) {
@@ -66,9 +67,9 @@ export function ConsultationSection({
     } else {
       setFormError(null);
     }
-  };
+  }, []);
 
-  const buildWhatsAppLink = (): string => {
+  const buildWhatsAppLink = useCallback((): string => {
     const formattedDate = preferredDate
       ? new Date(`${preferredDate}T00:00:00`).toLocaleDateString('en-IN', {
           weekday: 'short',
@@ -95,51 +96,57 @@ export function ConsultationSection({
     return `https://wa.me/${STUDIO_CONTACT.whatsappNumber}?text=${encodeURIComponent(
       messageLines.join('\n')
     )}`;
-  };
+  }, [name, phone, preferredDate, preferredSlot, projectType, requirements]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPreparedWhatsAppUrl(null);
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      setPreparedWhatsAppUrl(null);
 
-    if (!name.trim()) {
-      setFormError('Please enter your name.');
-      return;
-    }
-    const cleanDigits = phone.replace(/\D/g, '');
-    if (cleanDigits.length < 10) {
-      setFormError('Please enter a valid 10-digit phone number.');
-      return;
-    }
-    if (!preferredDate) {
-      setFormError('Please select a preferred date (Monday to Saturday).');
-      return;
-    }
-    if (isSundayDate(preferredDate)) {
-      setFormError(
-        'Sunday appointments are unavailable as JD Studio is closed on Sundays. Please select Monday to Saturday.'
-      );
-      return;
-    }
+      if (!name.trim()) {
+        setFormError('Please enter your name.');
+        return;
+      }
+      const cleanDigits = phone.replace(/\D/g, '');
+      if (cleanDigits.length < 10) {
+        setFormError('Please enter a valid 10-digit phone number.');
+        return;
+      }
+      if (!preferredDate) {
+        setFormError('Please select a preferred date (Monday to Saturday).');
+        return;
+      }
+      if (isSundayDate(preferredDate)) {
+        setFormError(
+          'Sunday appointments are unavailable as JD Studio is closed on Sundays. Please select Monday to Saturday.'
+        );
+        return;
+      }
 
-    setFormError(null);
-    const whatsappHref = buildWhatsAppLink();
-    setPreparedWhatsAppUrl(whatsappHref);
+      setFormError(null);
+      const whatsappHref = buildWhatsAppLink();
+      setPreparedWhatsAppUrl(whatsappHref);
 
-    const anchor = document.createElement('a');
-    anchor.href = whatsappHref;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-  };
+      const anchor = document.createElement('a');
+      anchor.href = whatsappHref;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+    },
+    [buildWhatsAppLink, name, phone, preferredDate]
+  );
 
   return (
-    <section id="consultation" className="py-20 lg:py-28 bg-[#FAF7F2]">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+    <section
+      id="consultation"
+      className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#FAF7F2]"
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
           {/* Left Column: Headline & Studio Working Hours */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Consultation &amp; Appointments
             </p>
@@ -189,10 +196,10 @@ export function ConsultationSection({
           </div>
 
           {/* Right Column: Interactive Appointment Request Form */}
-          <div className="lg:col-span-7 bg-[#F3EDE3]/45 border border-[#3D322B]/15 p-6 sm:p-9 lg:p-10">
+          <div className="lg:col-span-7 min-w-0 bg-[#F3EDE3]/45 border border-[#3D322B]/15 p-4 sm:p-9 lg:p-10">
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                <div className="min-w-0">
                   <label
                     htmlFor="booking-name"
                     className="block text-xs font-medium text-[#3D322B] mb-2"
@@ -206,11 +213,11 @@ export function ConsultationSection({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
+                    className="w-full min-w-0 max-w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
                   />
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="booking-phone"
                     className="block text-xs font-medium text-[#3D322B] mb-2"
@@ -224,34 +231,32 @@ export function ConsultationSection({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98XXX XXXXX"
-                    className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
+                    className="w-full min-w-0 max-w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                <div className="min-w-0">
                   <label
                     htmlFor="booking-date"
                     className="block text-xs font-medium text-[#3D322B] mb-2"
                   >
                     Preferred Date (Mon – Sat) *
                   </label>
-                  <div className="relative">
-                    <input
-                      id="booking-date"
-                      type="date"
-                      min={getTodayIso()}
-                      required
-                      value={preferredDate}
-                      onChange={(e) => handleDateChange(e.target.value)}
-                      className={`w-full bg-[#FAF7F2] border px-4 py-3 text-sm text-[#1C1917] focus:outline-none ${
-                        sundayBlocked
-                          ? 'border-[#8C3B2B] focus:border-[#8C3B2B]'
-                          : 'border-[#3D322B]/20 focus:border-[#A6834D]'
-                      }`}
-                    />
-                  </div>
+                  <input
+                    id="booking-date"
+                    type="date"
+                    min={getTodayIso()}
+                    required
+                    value={preferredDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    className={`w-full min-w-0 max-w-full appearance-none bg-[#FAF7F2] border px-4 py-3 text-base sm:text-sm text-[#1C1917] focus:outline-none ${
+                      sundayBlocked
+                        ? 'border-[#8C3B2B] focus:border-[#8C3B2B]'
+                        : 'border-[#3D322B]/20 focus:border-[#A6834D]'
+                    }`}
+                  />
                   {sundayBlocked && (
                     <p className="mt-1.5 text-xs text-[#8C3B2B]">
                       Sundays are closed. Please choose Monday–Saturday.
@@ -259,7 +264,7 @@ export function ConsultationSection({
                   )}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="booking-project-type"
                     className="block text-xs font-medium text-[#3D322B] mb-2"
@@ -270,7 +275,7 @@ export function ConsultationSection({
                     id="booking-project-type"
                     value={projectType}
                     onChange={(e) => setProjectType(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-sm text-[#1C1917] focus:outline-none focus:border-[#A6834D]"
+                    className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-base sm:text-sm text-[#1C1917] focus:outline-none focus:border-[#A6834D]"
                   >
                     {PROJECT_TYPES.map((type) => (
                       <option key={type} value={type}>
@@ -306,7 +311,7 @@ export function ConsultationSection({
                         role="radio"
                         aria-checked={isSelected}
                         onClick={() => setPreferredSlot(slot)}
-                        className={`px-3 py-2.5 text-xs font-medium border tabular-nums whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D] ${
+                        className={`min-h-[44px] px-2 sm:px-3 py-2.5 text-[11px] sm:text-xs font-medium border tabular-nums whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D] ${
                           isSelected
                             ? 'bg-[#1C1917] text-[#FAF7F2] border-[#1C1917]'
                             : 'bg-[#FAF7F2] text-[#3D322B] border-[#3D322B]/18 hover:border-[#A6834D]'
@@ -332,7 +337,7 @@ export function ConsultationSection({
                   value={requirements}
                   onChange={(e) => setRequirements(e.target.value)}
                   placeholder="Share property city (e.g., Ahmedabad, Rajkot), approximate size, or spaces you would like designed..."
-                  className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
+                  className="w-full bg-[#FAF7F2] border border-[#3D322B]/20 px-4 py-3 text-base sm:text-sm text-[#1C1917] placeholder:text-[#3D322B]/45 focus:outline-none focus:border-[#A6834D]"
                 />
               </div>
 
@@ -353,9 +358,9 @@ export function ConsultationSection({
 
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#1C1917] text-[#FAF7F2] text-sm font-medium tracking-wide hover:bg-[#3D322B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#1C1917] text-[#FAF7F2] text-sm font-medium tracking-wide hover:bg-[#3D322B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#C6A46E]" />
+                  <MessageCircle className="w-4 h-4 text-[#C6A46E] shrink-0" />
                   <span>Request via WhatsApp</span>
                 </button>
               </div>
@@ -382,4 +387,4 @@ export function ConsultationSection({
       </div>
     </section>
   );
-}
+});

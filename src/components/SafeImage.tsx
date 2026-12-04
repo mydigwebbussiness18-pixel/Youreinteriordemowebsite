@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { StudioLogo } from './StudioLogo';
 
 interface SafeImageProps {
@@ -7,15 +7,27 @@ interface SafeImageProps {
   className?: string;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
+  sizes?: string;
   fallbackTitle?: string;
 }
 
-export function SafeImage({
+function getWebpCandidate(src: string): string | null {
+  if (src.startsWith('/src/assets/images/') && src.endsWith('.jpg')) {
+    return `${src.slice(0, -4)}.webp`;
+  }
+  if (src.startsWith('/assets/aistudio/') && src.endsWith('.png')) {
+    return `${src.slice(0, -4)}.webp`;
+  }
+  return null;
+}
+
+export const SafeImage = memo(function SafeImage({
   src,
   alt,
   className = '',
   loading = 'lazy',
   fetchPriority = 'auto',
+  sizes,
   fallbackTitle,
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
@@ -38,15 +50,23 @@ export function SafeImage({
     );
   }
 
+  const webpSrc = getWebpCandidate(src);
+  const decoding = loading === 'eager' ? 'sync' : 'async';
+
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading={loading}
-      fetchPriority={fetchPriority}
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <picture className="block w-full h-full">
+      {webpSrc && <source srcSet={webpSrc} type="image/webp" sizes={sizes} />}
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding={decoding}
+        fetchPriority={fetchPriority}
+        sizes={sizes}
+        referrerPolicy="no-referrer"
+        onError={() => setHasError(true)}
+        className={className}
+      />
+    </picture>
   );
-}
+});

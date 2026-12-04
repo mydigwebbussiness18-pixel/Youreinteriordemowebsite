@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import { SERVICES, type ServiceItem } from '../data/studioData';
 import { SafeImage } from './SafeImage';
 
@@ -15,32 +15,43 @@ const SERVICE_FILTERS: Array<'All' | ServiceItem['category']> = [
   'Advisory & Craft',
 ];
 
-export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionProps) {
+export const ServicesSection = memo(function ServicesSection({
+  onSelectServiceForBooking,
+}: ServicesSectionProps) {
   const [activeFilter, setActiveFilter] = useState<'All' | ServiceItem['category']>('All');
   const shouldReduceMotion = useReducedMotion();
 
-  const filteredServices =
-    activeFilter === 'All'
-      ? SERVICES
-      : SERVICES.filter((item) => item.category === activeFilter);
+  const { featuredVisualServices, architecturalListServices } = useMemo(() => {
+    const filtered =
+      activeFilter === 'All'
+        ? SERVICES
+        : SERVICES.filter((item) => item.category === activeFilter);
+    return {
+      featuredVisualServices: filtered.filter((s) => Boolean(s.image)),
+      architecturalListServices: filtered.filter((s) => !s.image),
+    };
+  }, [activeFilter]);
 
-  const featuredVisualServices = filteredServices.filter((s) => Boolean(s.image));
-  const architecturalListServices = filteredServices.filter((s) => !s.image);
-
-  const handleBookClick = (title: string) => {
-    onSelectServiceForBooking(title);
-    const target = document.querySelector('#consultation');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const handleBookClick = useCallback(
+    (title: string) => {
+      onSelectServiceForBooking(title);
+      const target = document.querySelector('#consultation');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [onSelectServiceForBooking]
+  );
 
   return (
-    <section id="services" className="py-20 lg:py-28 bg-[#F3EDE3]/65 border-b border-[#3D322B]/10">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+    <section
+      id="services"
+      className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#F3EDE3]/65"
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header + Interactive Category Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-[#3D322B]/12">
-          <div className="max-w-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 pb-10 sm:pb-12 border-b border-[#3D322B]/12">
+          <div className="max-w-2xl min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Interior Design Services
             </p>
@@ -48,15 +59,16 @@ export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionPr
               Bespoke Disciplines for Living, Working, and Hospitality
             </h2>
             <p className="mt-4 text-sm sm:text-base text-[#3D322B]/85 leading-relaxed">
-              Proposed studio service categories spanning private residences, commercial
-              environments, spatial planning, 3D visualization, and material curation.
+              Comprehensive interior architecture and styling disciplines across
+              3BHK residences, boutique salons, commercial offices, 3D visualization,
+              and bespoke material curation.
             </p>
           </div>
 
           <div
             role="tablist"
             aria-label="Filter interior design services"
-            className="flex flex-wrap items-center gap-1.5 bg-[#FAF7F2] p-1 border border-[#3D322B]/12 self-start lg:self-end"
+            className="flex flex-wrap items-center gap-1.5 bg-[#FAF7F2] p-1 border border-[#3D322B]/12 self-start lg:self-end w-full sm:w-auto max-w-full"
           >
             {SERVICE_FILTERS.map((filter) => (
               <button
@@ -65,7 +77,7 @@ export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionPr
                 role="tab"
                 aria-selected={activeFilter === filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`px-4 py-2 text-xs font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D] ${
+                className={`px-3 sm:px-4 py-2 min-h-[40px] text-xs font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D] ${
                   activeFilter === filter
                     ? 'bg-[#1C1917] text-[#FAF7F2]'
                     : 'text-[#3D322B] hover:text-[#1C1917] hover:bg-[#E8DFD1]/50'
@@ -79,36 +91,45 @@ export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionPr
 
         {/* Visual Showcase Services Grid */}
         {featuredVisualServices.length > 0 && (
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {featuredVisualServices.map((service, index) => (
-              <motion.article
+              <m.article
                 key={service.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className={`group flex flex-col bg-[#FAF7F2] border border-[#3D322B]/12 overflow-hidden transition-colors hover:border-[#A6834D]/60 ${
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.45,
+                  delay: Math.min(index * 0.04, 0.16),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className={`group flex flex-col min-w-0 bg-[#FAF7F2] border border-[#3D322B]/12 overflow-hidden transition-colors hover:border-[#A6834D]/60 ${
                   index === 0 && activeFilter === 'All' ? 'lg:col-span-2' : ''
                 }`}
               >
                 <div
                   className={`relative overflow-hidden bg-[#E8DFD1] ${
                     index === 0 && activeFilter === 'All'
-                      ? 'aspect-[16/9] lg:aspect-[21/10]'
-                      : 'aspect-[4/3]'
+                      ? 'aspect-[16/10] lg:aspect-[21/10]'
+                      : service.aspectClass || 'aspect-[4/3]'
                   }`}
                 >
                   <SafeImage
                     src={service.image || ''}
-                    alt={`${service.title} concept showcase`}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    alt={`${service.title} by JD Studio`}
+                    sizes={
+                      index === 0 && activeFilter === 'All'
+                        ? '(max-width: 1024px) 100vw, 66vw'
+                        : '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw'
+                    }
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     fallbackTitle={service.title}
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/60 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"
+                    className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/65 via-transparent to-transparent opacity-65 group-hover:opacity-85 transition-opacity"
                   />
-                  <span className="absolute bottom-4 left-5 text-xs tracking-[0.16em] text-[#FAF7F2]/90 tabular-nums">
+                  <span className="absolute bottom-4 left-5 text-xs tracking-[0.16em] text-[#FAF7F2]/92 tabular-nums">
                     {service.number} · {service.category}
                   </span>
                 </div>
@@ -126,36 +147,40 @@ export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionPr
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#3D322B]/10 flex items-center justify-between">
+                  <div className="mt-6 pt-4 border-t border-[#3D322B]/10 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[#3D322B]/65">
-                      Illustrative Concept Preview
+                      JD Studio Signature Scope
                     </span>
                     <button
                       type="button"
                       onClick={() => handleBookClick(service.title)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-[#1C1917] hover:text-[#A6834D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
+                      className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium tracking-wide text-[#1C1917] hover:text-[#A6834D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
                     >
                       <span>Discuss Service</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-              </motion.article>
+              </m.article>
             ))}
           </div>
         )}
 
         {/* Architectural Discipline Index for Specialized Services */}
         {architecturalListServices.length > 0 && (
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {architecturalListServices.map((service, index) => (
-              <motion.article
+              <m.article
                 key={service.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                className="group bg-[#FAF7F2] border border-[#3D322B]/12 p-6 sm:p-7 flex flex-col justify-between transition-colors hover:border-[#A6834D]/60"
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.4,
+                  delay: Math.min(index * 0.03, 0.12),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group bg-[#FAF7F2] border border-[#3D322B]/12 p-6 sm:p-7 flex flex-col justify-between min-w-0 transition-colors hover:border-[#A6834D]/60"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs text-[#3D322B]/70">
@@ -179,17 +204,17 @@ export function ServicesSection({ onSelectServiceForBooking }: ServicesSectionPr
                   <button
                     type="button"
                     onClick={() => handleBookClick(service.title)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-[#1C1917] hover:text-[#A6834D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
+                    className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium tracking-wide text-[#1C1917] hover:text-[#A6834D] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
                   >
                     <span>Inquire About This Scope</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </motion.article>
+              </m.article>
             ))}
           </div>
         )}
       </div>
     </section>
   );
-}
+});
