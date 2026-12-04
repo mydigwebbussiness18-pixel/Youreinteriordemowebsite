@@ -110,7 +110,13 @@ export const PortfolioSection = memo(function PortfolioSection({
     <section id="portfolio" className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#FAF7F2]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#3D322B]/12">
+        <m.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#3D322B]/12"
+        >
           <div className="max-w-2xl min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Selected Studio Works
@@ -124,7 +130,7 @@ export const PortfolioSection = memo(function PortfolioSection({
             Real residential and commercial interiors designed by Jinal Desai &amp; JD
             Studio—curated across living rooms, suites, kitchens, salons, and workspaces.
           </p>
-        </div>
+        </m.div>
 
         {/* Category Filter Tabs */}
         <div
@@ -172,12 +178,12 @@ export const PortfolioSection = memo(function PortfolioSection({
             return (
               <m.article
                 key={`${selectedCategory}-${item.id}`}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{
-                  duration: 0.45,
-                  delay: Math.min(idx * 0.03, 0.12),
+                  duration: 0.7,
+                  delay: Math.min(idx * 0.05, 0.2),
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className={`${colSpanClass} min-w-0 group cursor-pointer bg-[#F3EDE3]/50 border border-[#3D322B]/10 overflow-hidden flex flex-col`}
@@ -240,7 +246,13 @@ export const PortfolioSection = memo(function PortfolioSection({
 
         {/* Architectural Detail Vignettes — Crisp Native-Scale Contact Sheet for All 8 Detail Photos */}
         {filteredVignettes.length > 0 && (
-          <div className="mt-14 sm:mt-16 pt-12 border-t border-[#3D322B]/12">
+          <m.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-14 sm:mt-16 pt-12 border-t border-[#3D322B]/12"
+          >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
               <div>
                 <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
@@ -286,7 +298,7 @@ export const PortfolioSection = memo(function PortfolioSection({
                 );
               })}
             </div>
-          </div>
+          </m.div>
         )}
       </div>
 

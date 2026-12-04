@@ -4,22 +4,12 @@ import { m, useReducedMotion } from 'motion/react';
 import { STUDIO_FAQS } from '../data/studioData';
 
 export const FaqSection = memo(function FaqSection() {
-  const [openIds, setOpenIds] = useState<string[]>([STUDIO_FAQS[0].id]);
+  const [openId, setOpenId] = useState<string | null>(STUDIO_FAQS[0].id);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shouldReduceMotion = useReducedMotion();
 
-  const allExpanded = openIds.length === STUDIO_FAQS.length;
-
   const toggleItem = useCallback((id: string) => {
-    setOpenIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  }, []);
-
-  const handleToggleAll = useCallback(() => {
-    setOpenIds((prev) =>
-      prev.length === STUDIO_FAQS.length ? [] : STUDIO_FAQS.map((item) => item.id)
-    );
+    setOpenId((prev) => (prev === id ? null : id));
   }, []);
 
   const handleKeyDown = useCallback(
@@ -59,10 +49,10 @@ export const FaqSection = memo(function FaqSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left Column: Editorial Framing & Controls */}
           <m.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-4 min-w-0"
           >
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
@@ -79,16 +69,8 @@ export const FaqSection = memo(function FaqSection() {
             <div className="mt-7 pt-6 border-t border-[#3D322B]/12 flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={handleToggleAll}
-                className="min-h-[44px] px-4 py-2.5 border border-[#3D322B]/20 bg-[#F3EDE3]/60 text-xs font-medium tracking-wider text-[#1C1917] hover:border-[#A6834D] hover:text-[#A6834D] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
-              >
-                {allExpanded ? 'Collapse All Questions' : 'Expand All Questions'}
-              </button>
-
-              <button
-                type="button"
                 onClick={scrollToConsultation}
-                className="min-h-[44px] inline-flex items-center gap-1.5 py-2 text-xs font-medium tracking-wider text-[#1C1917] hover:text-[#A6834D] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 border border-[#3D322B]/20 bg-[#F3EDE3]/60 text-xs font-medium tracking-wider text-[#1C1917] hover:border-[#A6834D] hover:text-[#A6834D] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"
               >
                 <span>Ask Us Directly</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#A6834D]" />
@@ -96,10 +78,16 @@ export const FaqSection = memo(function FaqSection() {
             </div>
           </m.div>
 
-          {/* Right Column: Accessible Multi-Open Architectural Accordion */}
-          <div className="lg:col-span-8 min-w-0 space-y-3 sm:space-y-4">
+          {/* Right Column: Accessible Single-Open Architectural Accordion */}
+          <m.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-8 min-w-0 space-y-3 sm:space-y-4"
+          >
             {STUDIO_FAQS.map((item, idx) => {
-              const isOpen = openIds.includes(item.id);
+              const isOpen = openId === item.id;
               const headingId = `faq-trigger-${item.id}`;
               const panelId = `faq-panel-${item.id}`;
 
@@ -166,7 +154,7 @@ export const FaqSection = memo(function FaqSection() {
                     id={panelId}
                     role="region"
                     aria-labelledby={headingId}
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                    className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
                       isOpen
                         ? 'grid-rows-[1fr] opacity-100 visible'
                         : 'grid-rows-[0fr] opacity-0 invisible'
@@ -188,7 +176,7 @@ export const FaqSection = memo(function FaqSection() {
                 </div>
               );
             })}
-          </div>
+          </m.div>
         </div>
       </div>
     </section>

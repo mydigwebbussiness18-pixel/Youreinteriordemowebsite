@@ -24,8 +24,8 @@ export const STUDIO_IMAGES = {
   founderPortrait: '/assets/aistudio/image_4018063b.png', // 1080x1080
 
   // Illustrative Before-Transformation Shell Reference
-  livingAfterDemo: '/src/assets/images/jd_hero_living_after_1796403511543.jpg',
-  livingBeforeShell: '/src/assets/images/jd_living_before_shell_1796403511691.jpg',
+  livingAfterDemo: '/assets/images/jd_hero_living_after_1796403511543.jpg',
+  livingBeforeShell: '/assets/images/jd_living_before_shell_1796403511691.jpg',
 } as const;
 
 export const STUDIO_CONTACT = {

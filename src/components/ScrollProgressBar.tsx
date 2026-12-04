@@ -17,6 +17,7 @@ export const ScrollProgressBar = memo(function ScrollProgressBar() {
       const clamped = Math.min(1, Math.max(0, raw));
 
       node.style.transform = `scale3d(${clamped}, 1, 1)`;
+      node.classList.remove('opacity-0');
     };
 
     const scheduleUpdate = () => {
@@ -50,11 +51,11 @@ export const ScrollProgressBar = memo(function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 inset-x-0 z-50 h-[2.5px] sm:h-[3px] pointer-events-none select-none overflow-hidden bg-transparent"
+      className="fixed top-0 inset-x-0 z-50 h-[3px] pointer-events-none select-none overflow-hidden bg-transparent"
     >
       <div
         ref={barRef}
-        className="w-full h-full origin-left scale-x-0 bg-gradient-to-r from-[#6B5744] via-[#A6834D] to-[#E8DFD1] will-change-transform transition-transform duration-100 ease-out motion-reduce:transition-none shadow-[0_0_8px_rgba(198,164,110,0.45)]"
+        className="w-full h-full origin-left opacity-0 bg-gradient-to-r from-[#7D5E30] via-[#A6834D] to-[#C6A46E] will-change-transform transition-transform duration-75 ease-out motion-reduce:transition-none shadow-[0_0_8px_rgba(166,131,77,0.45)]"
       />
     </div>
   );

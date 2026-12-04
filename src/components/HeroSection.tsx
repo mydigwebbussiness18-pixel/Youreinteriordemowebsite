@@ -166,9 +166,9 @@ export const HeroSection = memo(function HeroSection() {
               </p>
 
               <m.h1
-                initial={shouldReduceMotion ? false : { opacity: 0.92, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0.9, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                 className="font-serif font-normal tracking-[-0.015em] leading-[1.06] text-[clamp(1.85rem,5.2vw,4.35rem)] text-[#FAF7F2] max-w-4xl"
               >
                 SPACES THAT REFLECT YOU.
@@ -178,10 +178,15 @@ export const HeroSection = memo(function HeroSection() {
                 </span>
               </m.h1>
 
-              <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-[#FAF7F2]/88 leading-relaxed max-w-2xl font-normal">
+              <m.p
+                initial={shouldReduceMotion ? false : { opacity: 0.85, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-5 sm:mt-6 text-sm sm:text-lg text-[#FAF7F2]/88 leading-relaxed max-w-2xl font-normal"
+              >
                 Thoughtfully crafted residential and commercial interiors, designed to
                 bring beauty, functionality, and individuality into every space.
-              </p>
+              </m.p>
 
               <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
                 <button
@@ -196,10 +201,10 @@ export const HeroSection = memo(function HeroSection() {
                 <button
                   type="button"
                   onClick={() => scrollTo('#consultation')}
-                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 border border-[#FAF7F2]/45 bg-[#1C1917]/35 backdrop-blur-sm text-[#FAF7F2] text-xs sm:text-sm font-medium tracking-wide hover:border-[#C6A46E] hover:bg-[#1C1917]/65 transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
+                  className="group w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-[#FAF7F2]/45 bg-[#1C1917]/35 backdrop-blur-sm text-[#FAF7F2] text-xs sm:text-sm font-medium tracking-wide hover:bg-[#A6834D] hover:border-[#C6A46E] hover:text-[#1C1917] transition-all duration-300 ease-out whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A46E]"
                 >
                   <span>Book a Consultation</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#C6A46E] shrink-0" />
+                  <ArrowUpRight className="w-4 h-4 text-[#C6A46E] group-hover:text-[#1C1917] transition-colors duration-300 shrink-0" />
                 </button>
               </div>
             </div>

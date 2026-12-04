@@ -6,11 +6,13 @@ import {
   MessageCircle,
   Phone,
 } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
 import { STUDIO_CONTACT } from '../data/studioData';
 import { SectionDivider } from './SectionDivider';
 import { StudioLogo } from './StudioLogo';
 
 export const ContactAndFooter = memo(function ContactAndFooter() {
+  const shouldReduceMotion = useReducedMotion();
   const [senderName, setSenderName] = useState('');
   const [senderPhone, setSenderPhone] = useState('');
   const [senderCity, setSenderCity] = useState('');
@@ -69,7 +71,13 @@ export const ContactAndFooter = memo(function ContactAndFooter() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16">
             {/* Left Verified Studio Details & Direct Action Buttons */}
-            <div className="lg:col-span-6 min-w-0 flex flex-col justify-between">
+            <m.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 min-w-0 flex flex-col justify-between"
+            >
               <div>
                 <p className="text-xs tracking-[0.2em] text-[#C6A46E] font-medium">
                   Connect With JD Studio
@@ -163,10 +171,16 @@ export const ContactAndFooter = memo(function ContactAndFooter() {
                   </a>
                 </div>
               </div>
-            </div>
+            </m.div>
 
             {/* Right Quick Contact Form via WhatsApp */}
-            <div className="lg:col-span-6 min-w-0 bg-[#25211E] border border-[#FAF7F2]/12 p-4 sm:p-9">
+            <m.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 min-w-0 bg-[#25211E] border border-[#FAF7F2]/12 p-4 sm:p-9"
+            >
               <h3 className="font-serif text-2xl sm:text-3xl text-[#FAF7F2]">
                 Send a Quick Project Note
               </h3>
@@ -275,7 +289,7 @@ export const ContactAndFooter = memo(function ContactAndFooter() {
                   </div>
                 )}
               </form>
-            </div>
+            </m.div>
           </div>
         </div>
       </section>

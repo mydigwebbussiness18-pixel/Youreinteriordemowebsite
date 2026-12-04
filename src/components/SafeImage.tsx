@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { StudioLogo } from './StudioLogo';
 
 interface SafeImageProps {
@@ -11,8 +11,11 @@ interface SafeImageProps {
   fallbackTitle?: string;
 }
 
-function getWebpCandidate(src: string): string | null {
-  if (src.startsWith('/src/assets/images/') && src.endsWith('.jpg')) {
+export function getWebpCandidate(src: string): string | null {
+  if (
+    (src.startsWith('/assets/images/') || src.startsWith('/src/assets/images/')) &&
+    src.endsWith('.jpg')
+  ) {
     return `${src.slice(0, -4)}.webp`;
   }
   if (src.startsWith('/assets/aistudio/') && src.endsWith('.png')) {
@@ -31,6 +34,10 @@ export const SafeImage = memo(function SafeImage({
   fallbackTitle,
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   if (hasError || !src) {
     return (

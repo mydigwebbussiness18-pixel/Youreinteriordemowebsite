@@ -74,8 +74,8 @@ export const Navbar = memo(function Navbar() {
     <header
       className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 border-t ${
         isLightHeader
-          ? 'bg-[#FAF7F2]/92 backdrop-blur-xl border-t-[#A6834D]/55 border-b border-b-[#3D322B]/12 text-[#1C1917] shadow-[0_8px_30px_rgba(28,25,23,0.06)]'
-          : 'bg-[#1C1917]/38 backdrop-blur-md border-t-[#C6A46E]/55 border-b border-b-[#FAF7F2]/12 text-[#FAF7F2]'
+          ? 'bg-[#FAF7F2]/94 backdrop-blur-md border-t-[#A6834D]/55 border-b border-b-[#3D322B]/12 text-[#1C1917] shadow-[0_8px_30px_rgba(28,25,23,0.06)]'
+          : 'bg-[#1C1917]/40 backdrop-blur-md border-t-[#C6A46E]/55 border-b border-b-[#FAF7F2]/12 text-[#FAF7F2]'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-3 sm:gap-6 lg:gap-8">

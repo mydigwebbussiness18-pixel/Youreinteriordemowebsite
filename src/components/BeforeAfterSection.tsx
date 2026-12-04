@@ -1,11 +1,13 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
 import { TRANSFORMATIONS, type TransformationItem } from '../data/studioData';
-import { SafeImage } from './SafeImage';
+import { getWebpCandidate, SafeImage } from './SafeImage';
 
 export const BeforeAfterSection = memo(function BeforeAfterSection() {
   const [activeId, setActiveId] = useState<string>(TRANSFORMATIONS[0].id);
   const [sliderPercent, setSliderPercent] = useState<number>(50);
+  const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
   const isDraggingRef = useRef(false);
@@ -31,6 +33,22 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
   }, [sliderPercent, applySliderDomPosition]);
 
   useEffect(() => {
+    const preloaded: HTMLImageElement[] = [];
+    const seen = new Set<string>();
+
+    for (const item of TRANSFORMATIONS) {
+      for (const rawUrl of [item.beforeImage, item.afterImage]) {
+        const fastUrl = getWebpCandidate(rawUrl) || rawUrl;
+        if (!seen.has(fastUrl)) {
+          seen.add(fastUrl);
+          const img = new window.Image();
+          img.decoding = 'async';
+          img.src = fastUrl;
+          preloaded.push(img);
+        }
+      }
+    }
+
     return () => {
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
@@ -101,7 +119,13 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#FAF7F2]/12">
+        <m.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#FAF7F2]/12"
+        >
           <div className="max-w-2xl min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#C6A46E] font-medium">
               Before &amp; After Transformations
@@ -114,7 +138,7 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
             Drag the comparison line horizontally to explore architectural transformations.
             Presented as illustrative concept demo examples.
           </p>
-        </div>
+        </m.div>
 
         {/* Category Switcher */}
         <div
@@ -147,7 +171,13 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
         </div>
 
         {/* Interactive Comparison Stage */}
-        <div className="mt-7 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
+        <m.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-7 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch"
+        >
           <div className="lg:col-span-9 min-w-0">
             <div
               ref={containerRef}
@@ -156,15 +186,18 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               style={{ ['--slider-pos' as string]: `${sliderPercent}%` }}
-              className="relative w-full aspect-[4/3] sm:aspect-[16/9] overflow-hidden select-none touch-none bg-[#2A2522] border border-[#FAF7F2]/15 cursor-ew-resize"
+              className="relative w-full min-h-[240px] aspect-[4/3] sm:aspect-[16/9] overflow-hidden select-none touch-none bg-[#2A2522] border border-[#FAF7F2]/15 cursor-ew-resize"
             >
               {/* AFTER Layer (Full width base) */}
-              <div className="absolute inset-0">
+              <div className="absolute inset-0 w-full h-full">
                 <SafeImage
+                  key={`after-${activeItem.id}-${activeItem.afterImage}`}
                   src={activeItem.afterImage}
                   alt={`${activeItem.category} finished luxury interior`}
+                  loading="eager"
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 75vw"
-                  className="w-full h-full object-cover pointer-events-none"
+                  className="w-full h-full object-cover object-center pointer-events-none"
                   fallbackTitle={`${activeItem.category} After`}
                 />
                 <div
@@ -175,16 +208,19 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
 
               {/* BEFORE Layer (Zero-rerender CSS var clip-path) */}
               <div
-                className="absolute inset-0 overflow-hidden pointer-events-none will-change-[clip-path]"
+                className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
                 style={{
                   clipPath: 'inset(0 calc(100% - var(--slider-pos, 50%)) 0 0)',
                 }}
               >
                 <SafeImage
+                  key={`before-${activeItem.id}-${activeItem.beforeImage}`}
                   src={activeItem.beforeImage}
                   alt={`${activeItem.category} pre-renovation architectural shell`}
+                  loading="eager"
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 75vw"
-                  className={`w-full h-full object-cover pointer-events-none ${
+                  className={`w-full h-full object-cover object-center pointer-events-none ${
                     activeItem.beforeMode === 'architectural-shell'
                       ? 'grayscale contrast-125 brightness-[0.68]'
                       : ''
@@ -310,7 +346,7 @@ export const BeforeAfterSection = memo(function BeforeAfterSection() {
               </div>
             </div>
           </div>
-        </div>
+        </m.div>
       </div>
     </section>
   );

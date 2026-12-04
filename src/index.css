@@ -69,7 +69,7 @@
 /* Skip layout & paint for off-screen below-the-fold sections while preserving scroll height */
 .section-optimize {
   content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* Subtle architectural blueprint grid for transformation before-states */
@@ -94,6 +94,7 @@
   display: flex;
   width: max-content;
   will-change: transform;
+  backface-visibility: hidden;
   animation: marquee-scroll 38s linear infinite;
 }
 
@@ -123,11 +124,13 @@
 .animate-float-gentle {
   animation: float-gentle var(--float-duration, 4.2s) ease-in-out var(--float-delay, 0s) infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .animate-float-gentle-alt {
   animation: float-gentle-alt var(--float-duration, 4.6s) ease-in-out var(--float-delay, 0.75s) infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

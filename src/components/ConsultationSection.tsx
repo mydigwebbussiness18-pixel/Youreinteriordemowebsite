@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { Calendar, Clock, MessageCircle } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
 import {
   CONSULTATION_SLOTS,
   PROJECT_TYPES,
@@ -28,6 +29,7 @@ function isSundayDate(dateValue: string): boolean {
 export const ConsultationSection = memo(function ConsultationSection({
   preselectedProjectType,
 }: ConsultationSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
@@ -146,7 +148,13 @@ export const ConsultationSection = memo(function ConsultationSection({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-start">
           {/* Left Column: Headline & Studio Working Hours */}
-          <div className="lg:col-span-5 min-w-0">
+          <m.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 min-w-0"
+          >
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Consultation &amp; Appointments
             </p>
@@ -193,10 +201,16 @@ export const ConsultationSection = memo(function ConsultationSection({
                 Sunday requests are disabled.
               </p>
             </div>
-          </div>
+          </m.div>
 
           {/* Right Column: Interactive Appointment Request Form */}
-          <div className="lg:col-span-7 min-w-0 bg-[#F3EDE3]/45 border border-[#3D322B]/15 p-4 sm:p-9 lg:p-10">
+          <m.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 min-w-0 bg-[#F3EDE3]/45 border border-[#3D322B]/15 p-4 sm:p-9 lg:p-10"
+          >
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                 <div className="min-w-0">
@@ -382,7 +396,7 @@ export const ConsultationSection = memo(function ConsultationSection({
                 </div>
               )}
             </form>
-          </div>
+          </m.div>
         </div>
       </div>
     </section>

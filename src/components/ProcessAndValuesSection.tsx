@@ -28,7 +28,13 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
       {/* Design Process Timeline */}
       <section id="process" className="section-optimize py-16 sm:py-20 lg:py-28 bg-[#FAF7F2]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 sm:pb-12 border-b border-[#3D322B]/12">
+          <m.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 sm:pb-12 border-b border-[#3D322B]/12"
+          >
             <div className="max-w-2xl">
               <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
                 Design Process
@@ -41,7 +47,7 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
               Six deliberate milestones ensure clarity, alignment, and creative
               confidence throughout every residential and commercial commission.
             </p>
-          </div>
+          </m.div>
 
           <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {DESIGN_PROCESS.map((item, idx) => {
@@ -49,10 +55,10 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
               return (
                 <m.div
                   key={item.step}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.15), ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.7, delay: Math.min(idx * 0.05, 0.2), ease: [0.16, 1, 0.3, 1] }}
                   className="bg-[#F3EDE3]/55 border border-[#3D322B]/12 p-6 sm:p-7 flex flex-col justify-between transition-colors hover:border-[#A6834D]/60"
                 >
                   <div>
@@ -85,7 +91,13 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
       <section className="section-optimize py-16 sm:py-20 lg:py-24 bg-[#F3EDE3]/70">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-            <div className="lg:col-span-4 min-w-0">
+            <m.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-4 min-w-0"
+            >
               <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
                 Why JD Studio
               </p>
@@ -96,9 +108,15 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
                 Led by Jinal Desai, our practice combines architectural rigor with
                 sensitivity to how spaces feel, age, and support daily life.
               </p>
-            </div>
+            </m.div>
 
-            <div className="lg:col-span-8 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+            <m.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-8 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8"
+            >
               {WHY_JD_STUDIO.map((pillar) => (
                 <div
                   key={pillar.index}
@@ -115,7 +133,7 @@ export const ProcessAndValuesSection = memo(function ProcessAndValuesSection() {
                   </p>
                 </div>
               ))}
-            </div>
+            </m.div>
           </div>
         </div>
       </section>

@@ -23,10 +23,10 @@ export const FounderSection = memo(function FounderSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-center">
           {/* Left: Medium-Sized Founder Portrait with Architectural Mat Frame */}
           <m.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 min-w-0 flex justify-center"
           >
             <div className="relative w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[360px] bg-[#FAF7F2] p-2.5 sm:p-3.5 border border-[#3D322B]/15 shadow-sm">
@@ -56,10 +56,10 @@ export const FounderSection = memo(function FounderSection() {
 
           {/* Right: Editorial Biography & Direct Verified Founder Channels */}
           <m.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7 min-w-0"
           >
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">

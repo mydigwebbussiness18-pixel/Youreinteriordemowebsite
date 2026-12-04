@@ -10,7 +10,13 @@ export const InstagramSection = memo(function InstagramSection() {
   return (
     <section className="section-optimize py-16 sm:py-20 lg:py-24 bg-[#F3EDE3]/65">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-[#3D322B]/12">
+        <m.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-10 border-b border-[#3D322B]/12"
+        >
           <div className="min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Instagram Journal · {STUDIO_CONTACT.instagramHandle}
@@ -35,7 +41,7 @@ export const InstagramSection = memo(function InstagramSection() {
             <span>Follow on Instagram</span>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
           </a>
-        </div>
+        </m.div>
 
         <div className="mt-8 sm:mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {INSTAGRAM_GALLERY.map((post, idx) => (
@@ -44,12 +50,12 @@ export const InstagramSection = memo(function InstagramSection() {
               href={STUDIO_CONTACT.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
+              viewport={{ once: true, amount: 0.12 }}
               transition={{
-                duration: 0.4,
-                delay: Math.min(idx * 0.03, 0.15),
+                duration: 0.7,
+                delay: Math.min(idx * 0.05, 0.2),
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="group relative aspect-[4/5] overflow-hidden bg-[#E8DFD1] border border-[#3D322B]/10 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A6834D]"

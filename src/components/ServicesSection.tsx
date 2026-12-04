@@ -50,7 +50,13 @@ export const ServicesSection = memo(function ServicesSection({
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         {/* Section Header + Interactive Category Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 pb-10 sm:pb-12 border-b border-[#3D322B]/12">
+        <m.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 pb-10 sm:pb-12 border-b border-[#3D322B]/12"
+        >
           <div className="max-w-2xl min-w-0">
             <p className="text-xs tracking-[0.2em] text-[#A6834D] font-medium">
               Interior Design Services
@@ -87,7 +93,7 @@ export const ServicesSection = memo(function ServicesSection({
               </button>
             ))}
           </div>
-        </div>
+        </m.div>
 
         {/* Visual Showcase Services Grid */}
         {featuredVisualServices.length > 0 && (
@@ -95,12 +101,12 @@ export const ServicesSection = memo(function ServicesSection({
             {featuredVisualServices.map((service, index) => (
               <m.article
                 key={service.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{
-                  duration: 0.45,
-                  delay: Math.min(index * 0.04, 0.16),
+                  duration: 0.7,
+                  delay: Math.min(index * 0.05, 0.2),
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className={`group flex flex-col min-w-0 bg-[#FAF7F2] border border-[#3D322B]/12 overflow-hidden transition-colors hover:border-[#A6834D]/60 ${
@@ -172,12 +178,12 @@ export const ServicesSection = memo(function ServicesSection({
             {architecturalListServices.map((service, index) => (
               <m.article
                 key={service.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{
-                  duration: 0.4,
-                  delay: Math.min(index * 0.03, 0.12),
+                  duration: 0.7,
+                  delay: Math.min(index * 0.05, 0.18),
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className="group bg-[#FAF7F2] border border-[#3D322B]/12 p-6 sm:p-7 flex flex-col justify-between min-w-0 transition-colors hover:border-[#A6834D]/60"
